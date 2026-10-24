@@ -1,4 +1,4 @@
-package com.querynest.qna_core.controllers;
+package com.querynest.qnacore.controllers;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

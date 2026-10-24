@@ -1,4 +1,4 @@
-package com.querynest.qna_core;
+package com.querynest.qnacore;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
