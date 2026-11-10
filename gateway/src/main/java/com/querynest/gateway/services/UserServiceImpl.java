@@ -18,6 +18,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service("userService")
 public class UserServiceImpl implements IUserService {
     private final UserRepository userRepository;
@@ -50,8 +52,9 @@ public class UserServiceImpl implements IUserService {
                         loginRequestDTO.getPassword()
                 )
         );
+        Optional<User> user = this.userRepository.findByUsername(loginRequestDTO.getUsername());
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        Jwt jwt = JwtTokenGenerator.generateJwtToken(authentication,jwtEncoder);
+        Jwt jwt = JwtTokenGenerator.generateJwtToken(authentication,jwtEncoder, user.get().getId());
         return LoginResponseDTO.builder()
                 .accessToken(jwt.getTokenValue())
                 .createdAt(jwt.getIssuedAt())

@@ -6,7 +6,6 @@ import com.querynest.gateway.dtos.LoginResponseDTO;
 import com.querynest.gateway.dtos.RegisterRequestDTO;
 import com.querynest.gateway.exceptions.RegistrationFailedException;
 import com.querynest.gateway.services.IUserService;
-import com.querynest.gateway.services.MyUserDetailsService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;

@@ -25,7 +25,7 @@ public class User extends BaseEntity{
     @Column(nullable = false)
     private  String passwordHash;
 
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(
             name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id")

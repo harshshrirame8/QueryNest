@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.List;
 
 public class JwtTokenGenerator {
-    public static Jwt generateJwtToken(Authentication authentication, JwtEncoder jwtEncoder){
+    public static Jwt generateJwtToken(Authentication authentication, JwtEncoder jwtEncoder,Long userId ) {
         List<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
@@ -21,6 +21,7 @@ public class JwtTokenGenerator {
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(900))
                 .claim("authorities", roles)
+                .claim("id", userId)
                 .build();
         JwsHeader header = JwsHeader
                 .with(MacAlgorithm.HS256)
