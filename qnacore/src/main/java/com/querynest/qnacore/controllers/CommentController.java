@@ -1,7 +1,7 @@
 package com.querynest.qnacore.controllers;
 
-import com.querynest.qnacore.dtos.CreateCommentRequestDTO;
-import com.querynest.qnacore.dtos.UpdateCommentRequestDTO;
+import com.querynest.qnacore.dtos.CommentRequestDTO;
+import com.querynest.qnacore.dtos.CommentResponseDTO;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -13,8 +13,8 @@ import java.util.List;
 public class CommentController {
 
     @PostMapping("/create")
-    public String createComment(@AuthenticationPrincipal Jwt jwt, @RequestBody CreateCommentRequestDTO createCommentRequestDTO) {
-        return "Comment created successfully";
+    public CommentResponseDTO createComment(@AuthenticationPrincipal Jwt jwt, @RequestBody CommentRequestDTO createCommentRequestDTO) {
+        return null;
     }
 
     @DeleteMapping("/{id}")
@@ -23,22 +23,22 @@ public class CommentController {
     }
 
     @GetMapping("/{id}")
-    public String getComment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return "Comment details";
+    public CommentResponseDTO getComment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return null;
     }
 
     @PatchMapping("/{id}")
-    public String updateComment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestBody UpdateCommentRequestDTO updateCommentRequestDTO) {
-        return "Comment updated successfully";
+    public CommentResponseDTO updateComment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestBody CommentResponseDTO updateCommentRequestDTO) {
+        return null;
     }
 
     @GetMapping("/list")
-    public List<String> listComments(@AuthenticationPrincipal Jwt jwt, @RequestBody List<Long> ids) {
-        return List.of("Comment 1", "Comment 2", "Comment 3");
+    public List<CommentResponseDTO> listComments(@AuthenticationPrincipal Jwt jwt, @RequestBody List<Long> ids) {
+        return null;
     }
 
     @GetMapping("/{id}/replies")
-    public List<String> getCommentReplies(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam(required = false) Integer page, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = "10") Integer limit) {
-        return List.of("Replies for comment " + id);
+    public List<CommentResponseDTO> getRepliesForComment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam(required = false) Integer page, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = "10") Integer limit) {
+        return null;
     }
 }

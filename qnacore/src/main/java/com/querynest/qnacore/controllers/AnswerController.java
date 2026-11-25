@@ -1,7 +1,8 @@
 package com.querynest.qnacore.controllers;
 
-import com.querynest.qnacore.dtos.CreateAnswerRequestDTO;
-import com.querynest.qnacore.dtos.UpdateAnswerRequestDTO;
+import com.querynest.qnacore.dtos.AnswerRequestDTO;
+import com.querynest.qnacore.dtos.AnswerResponseDTO;
+import com.querynest.qnacore.dtos.CommentResponseDTO;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -13,18 +14,18 @@ import java.util.List;
 public class AnswerController {
 
     @PostMapping("/create")
-    public String createAnswer(@AuthenticationPrincipal Jwt jwt, CreateAnswerRequestDTO createAnswerRequestDTO) {
-        return "Answer created successfully";
+    public AnswerResponseDTO createAnswer(@AuthenticationPrincipal Jwt jwt, AnswerRequestDTO createAnswerRequestDTO) {
+        return new AnswerResponseDTO();
     }
 
     @GetMapping("/list")
-    public List<String> getAllAnswers(@AuthenticationPrincipal Jwt jwt, @RequestBody List<Long> ids) {
-        return List.of("All answers");
+    public List<AnswerResponseDTO> getAllAnswers(@AuthenticationPrincipal Jwt jwt, @RequestBody List<Long> ids) {
+        return List.of(new AnswerResponseDTO());
     }
 
     @GetMapping("/{id}")
-    public String getAnswer(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return "Answer details";
+    public AnswerResponseDTO getAnswer(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return new AnswerResponseDTO();
     }
 
     @DeleteMapping("/{id}")
@@ -33,12 +34,12 @@ public class AnswerController {
     }
 
     @PatchMapping("/{id}")
-    public String updateAnswer(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestBody UpdateAnswerRequestDTO updateAnswerRequestDTO) {
-        return "Answer updated successfully";
+    public AnswerResponseDTO updateAnswer(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestBody AnswerRequestDTO updateAnswerRequestDTO) {
+        return new AnswerResponseDTO();
     }
     
     @GetMapping("/{id}/comments")
-    public List<String> getAnswerComments(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,  @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = "10") Integer limit){
-        return List.of("Comments for answer " + id);
+    public List<CommentResponseDTO> getCommentsForAnswer(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = "10") Integer limit){
+        return null;
     }
 }

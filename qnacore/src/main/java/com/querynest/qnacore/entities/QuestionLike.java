@@ -2,6 +2,7 @@ package com.querynest.qnacore.entities;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -10,6 +11,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @Table(name = "question_likes")
 @Getter
 @Setter
+@NoArgsConstructor
 public class QuestionLike {
 
     @EmbeddedId

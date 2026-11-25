@@ -1,10 +1,7 @@
 package com.querynest.qnacore.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -15,6 +12,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @Setter
 @AllArgsConstructor
 @Builder
+@NoArgsConstructor
 public class Comment extends BaseEntity {
 
     @Column(nullable = false)
@@ -22,6 +20,7 @@ public class Comment extends BaseEntity {
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
     @ManyToOne
@@ -30,16 +29,12 @@ public class Comment extends BaseEntity {
     private Answer answer;
 
     @ManyToOne
-    @JoinColumn(name = "comment_id")
+    @JoinColumn(name = "parent_comment_id")
     @OnDelete(action = OnDeleteAction.CASCADE)
-    private Comment comment;
+    private Comment parentComment;
 
     @Column
     @ColumnDefault("0")
     private Long commentCount;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "parent_type")
-    private CommentParentType parentType;
 
 }

@@ -1,10 +1,7 @@
 package com.querynest.qnacore.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -15,6 +12,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @Setter
 @AllArgsConstructor
 @Builder
+@NoArgsConstructor
 public class Answer extends BaseEntity {
 
     @Column
@@ -27,7 +25,8 @@ public class Answer extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User userId;
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private User user;
 
     @Column
     @ColumnDefault("0")
@@ -35,6 +34,6 @@ public class Answer extends BaseEntity {
 
     @Column
     @ColumnDefault("0")
-    public Long likeCount;
+    private Long likeCount;
 
 }

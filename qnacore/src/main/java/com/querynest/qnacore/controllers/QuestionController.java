@@ -1,6 +1,10 @@
 package com.querynest.qnacore.controllers;
 
-import com.querynest.qnacore.dtos.UpdateQuestionRequestDTO;
+import com.querynest.qnacore.dtos.AnswersForQuestionDTO;
+import com.querynest.qnacore.dtos.QuestionRequestDTO;
+import com.querynest.qnacore.dtos.QuestionResponseDTO;
+import com.querynest.qnacore.services.QuestionService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -11,33 +15,39 @@ import java.util.List;
 @RequestMapping("/question")
 public class QuestionController {
 
+    QuestionService questionService;
+
+    public QuestionController(QuestionService questionService) {
+        this.questionService = questionService;
+    }
+
     @PostMapping("/create")
-    public String createQuestion(@AuthenticationPrincipal Jwt jwt) {
-        return "Question created successfully";
+    public ResponseEntity<QuestionResponseDTO> createQuestion(@AuthenticationPrincipal Jwt jwt, @RequestBody QuestionRequestDTO createQuestionRequestDTO) {
+        return ResponseEntity.ok(this.questionService.createQuestion(createQuestionRequestDTO, jwt.getClaim("id")));
     }
 
     @GetMapping("/{id}")
-    public String getQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return "Question details";
+    public ResponseEntity<QuestionResponseDTO> getQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return ResponseEntity.ok(this.questionService.findQuestionById(id));
     }
 
     @GetMapping("/list")
-    public List<String> getAllQuestionsWithIds(@AuthenticationPrincipal Jwt jwt, @RequestBody List<Long> ids) {
-        return List.of("All questions with IDs");
+    public ResponseEntity<List<QuestionResponseDTO>> getAllQuestionsWithIds(@AuthenticationPrincipal Jwt jwt, @RequestBody List<Long> ids) {
+        return ResponseEntity.ok(this.questionService.findAllQuestions(ids));
     }
 
     @DeleteMapping("/{id}")
-    public String deleteQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return "Question deleted successfully";
+    public ResponseEntity<Boolean> deleteQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return ResponseEntity.ok(this.questionService.deleteQuestionById(id, jwt.getClaim("id")));
     }
 
     @PatchMapping("/{id}")
-    public String updateQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestBody UpdateQuestionRequestDTO updateQuestionRequestDTO) {
-        return "Question updated successfully";
+    public ResponseEntity<QuestionResponseDTO> updateQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestBody QuestionRequestDTO updateQuestionRequestDTO) {
+        return ResponseEntity.ok(this.questionService.updateQuestion(id, updateQuestionRequestDTO, jwt.getClaim("id")));
     }
 
     @GetMapping("/{id}/answers")
-    public List<String> getQuestionAnswers(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam(required = false) Integer page, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = "10") Integer limit) {
-        return List.of("Answers for question " + id);
+    public ResponseEntity<AnswersForQuestionDTO> getAnswersForQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam(required = false) Long cursorId, @RequestParam(required = false) Long cursorCount, @RequestParam(defaultValue = "10") Integer limit) {
+        return ResponseEntity.ok(this.questionService.getAnswersForQuestion(id, cursorId, cursorCount, limit));
     }
 }

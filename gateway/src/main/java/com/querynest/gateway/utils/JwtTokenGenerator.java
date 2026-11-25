@@ -19,7 +19,7 @@ public class JwtTokenGenerator {
                 .issuer("query-nest-auth")
                 .subject(authentication.getName())
                 .issuedAt(now)
-                .expiresAt(now.plusSeconds(900))
+                .expiresAt(now.plusSeconds(900000))
                 .claim("authorities", roles)
                 .claim("id", userId)
                 .build();

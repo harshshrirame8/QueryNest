@@ -1,5 +1,6 @@
 package com.querynest.qnacore.controllers;
 
+import com.querynest.qnacore.dtos.QuestionResponseDTO;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,7 +13,7 @@ import java.util.List;
 @RequestMapping("/feed")
 public class FeedController {
     @GetMapping
-    public List<String> getFeed(@AuthenticationPrincipal Jwt jwt) {
-        return List.of("Feed data 1", "Feed data 2");
+    public List<QuestionResponseDTO> getFeed(@AuthenticationPrincipal Jwt jwt) {
+        return null;
     }
 }

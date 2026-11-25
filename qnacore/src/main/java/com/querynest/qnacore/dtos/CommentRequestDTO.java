@@ -9,6 +9,8 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @Builder
-public class UpdateQuestionRequestDTO {
-
+public class CommentRequestDTO {
+    private Long answerId;
+    private Long commentId;
+    private String content;
 }
