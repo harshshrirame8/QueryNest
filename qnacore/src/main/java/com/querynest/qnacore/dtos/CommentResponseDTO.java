@@ -1,19 +1,18 @@
 package com.querynest.qnacore.dtos;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.Instant;
 
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
 public class CommentResponseDTO {
     private Long id;
     private String content;
+    private Long commentCount;
     private Long answerId;
     private Long parentCommentId;
     private Long authorId;

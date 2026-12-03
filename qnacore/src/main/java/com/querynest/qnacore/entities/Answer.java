@@ -23,7 +23,7 @@ public class Answer extends BaseEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Question question;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;

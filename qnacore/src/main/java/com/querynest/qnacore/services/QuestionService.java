@@ -9,12 +9,15 @@ import com.querynest.qnacore.entities.Question;
 import com.querynest.qnacore.entities.Tag;
 import com.querynest.qnacore.entities.User;
 import com.querynest.qnacore.exceptions.QuestionCannotBeDeletedException;
+import com.querynest.qnacore.exceptions.QuestionCannotBeSavedException;
 import com.querynest.qnacore.exceptions.QuestionCannotBeUpdatedException;
 import com.querynest.qnacore.exceptions.QuestionNotFoundException;
+import com.querynest.qnacore.jsons.QuestionCreatedEventJSON;
 import com.querynest.qnacore.repositories.OutBoxRepository;
 import com.querynest.qnacore.repositories.QuestionRepository;
 import com.querynest.qnacore.repositories.TagRepository;
 import com.querynest.qnacore.repositories.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -54,11 +57,16 @@ public class QuestionService {
         question.setLikeCount(0L);
         question.setAnswerCount(0L);
 
-        //Save the question entity to the database
-        Question savedQuestion = this.questionRepository.save(question);
+        Question savedQuestion;
+        try{
+            //Save the question entity to the database
+            savedQuestion = questionRepository.save(question);
+        }catch (DataIntegrityViolationException e){
+            throw new QuestionCannotBeSavedException("Question Cannot Be Saved");
+        }
 
         //Create a QUESTION_CREATED event in outbox
-        String payload = this.jsonMapper.writeValueAsString(new QuestionCreatedEventJSON(savedQuestion.getId().toString(), questionRequestDTO.getListOfTags(), userId));
+        String payload = this.jsonMapper.writeValueAsString(new QuestionCreatedEventJSON(savedQuestion.getId(), questionRequestDTO.getListOfTags(), userId));
         this.outBoxRepository.save(OutBoxEventAdapter.toQuestionCreatedEvent(savedQuestion.getId(), payload));
 
         return QuestionAdapter.toQuestionResponseDTOWithTags(savedQuestion);
@@ -103,6 +111,8 @@ public class QuestionService {
         List<Answer> answers;
         if(cursorId == null) answers = this.questionRepository.findAnswersByQuestionId(questionId, limit);
         else answers = this.questionRepository.findAnswersByQuestionId(questionId, cursorId, cursorCount, limit);
+        System.out.println("Answers for question " + questionId + ": " + answers.size());
+        if(answers.isEmpty()) return new AnswersForQuestionDTO(List.of(), null, null);
         List<AnswerResponseDTO> answerResponseDTOs = answers.stream()
                 .map(answer -> AnswerAdapter.toAnswerResponseDTO(answer, questionId)).toList();
         return new AnswersForQuestionDTO(answerResponseDTOs, answers.getLast().getId(), answers.getLast().getLikeCount());

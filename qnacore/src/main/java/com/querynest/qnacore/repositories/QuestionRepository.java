@@ -19,9 +19,9 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     @Query(nativeQuery = true, value = "SELECT * FROM questions WHERE user_id = :authorId AND id = :id")
     Optional<Question> findByIdAndAuthorId(@NonNull Long id, @NonNull Long authorId);
 
-    @Query(value = "SELECT * FROM answers WHERE question_id = :questionId AND id < :cursorId AND likeCount < :cursorCount ORDER BY likeCount,id DESC LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM answers WHERE question_id = :questionId AND id < :cursorId AND like_count <= :cursorCount ORDER BY like_count DESC, id DESC LIMIT :limit", nativeQuery = true)
     List<Answer> findAnswersByQuestionId(@NonNull Long questionId, @NonNull Long cursorId, @NonNull Long cursorCount, @NonNull Integer limit);
 
-    @Query(value = "SELECT * FROM answers WHERE question_id = :questionId ORDER BY likeCount DESC LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM answers WHERE question_id = :questionId ORDER BY like_count DESC, id DESC LIMIT :limit", nativeQuery = true)
     List<Answer> findAnswersByQuestionId(@NonNull Long questionId, @NonNull Integer limit);
 }

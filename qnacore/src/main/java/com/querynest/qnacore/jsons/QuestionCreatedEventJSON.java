@@ -1,4 +1,4 @@
-package com.querynest.qnacore.dtos;
+package com.querynest.qnacore.jsons;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 public class QuestionCreatedEventJSON {
-    String questionId;
+    Long questionId;
     List<Long> tagIds;
     Long authorId;
 

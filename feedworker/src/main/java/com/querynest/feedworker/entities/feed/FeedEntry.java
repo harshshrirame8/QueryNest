@@ -3,9 +3,7 @@ package com.querynest.feedworker.entities.feed;
 import com.querynest.feedworker.entities.Question;
 import com.querynest.feedworker.entities.User;
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -20,6 +18,8 @@ import java.time.Instant;
 @Getter
 @Setter
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class FeedEntry {
 
     @EmbeddedId

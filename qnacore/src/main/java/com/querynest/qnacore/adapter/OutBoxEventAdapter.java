@@ -28,6 +28,14 @@ public class OutBoxEventAdapter {
                 .build();
     }
 
+    public static OutBoxEvent toQuestionAnswerCountUpdatedEvent(Long questionId, String payload) {
+        return OutBoxEvent.builder()
+                .eventType(EventType.QUESTION_ANSWER_COUNT_UPDATED)
+                .payload(payload)
+                .entityId(questionId)
+                .build();
+    }
+
     public static OutBoxEvent toAnswerCommentCountUpdatedEvent(Long answerId, String payload) {
         return OutBoxEvent.builder()
                 .eventType(EventType.ANSWER_COMMENT_COUNT_UPDATED)

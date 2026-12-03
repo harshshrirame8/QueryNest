@@ -1,9 +1,11 @@
 package com.querynest.qnacore.controllers;
 
 import com.querynest.qnacore.dtos.AnswersForQuestionDTO;
+import com.querynest.qnacore.dtos.GenericResponseDTO;
 import com.querynest.qnacore.dtos.QuestionRequestDTO;
 import com.querynest.qnacore.dtos.QuestionResponseDTO;
 import com.querynest.qnacore.services.QuestionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -37,8 +39,9 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Boolean> deleteQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return ResponseEntity.ok(this.questionService.deleteQuestionById(id, jwt.getClaim("id")));
+    public ResponseEntity<GenericResponseDTO> deleteQuestion(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        this.questionService.deleteQuestionById(id, jwt.getClaim("id"));
+        return ResponseEntity.ok(new GenericResponseDTO(HttpStatus.OK.value(), "Question deleted successfully"));
     }
 
     @PatchMapping("/{id}")

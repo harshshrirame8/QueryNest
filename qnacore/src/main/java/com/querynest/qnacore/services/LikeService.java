@@ -1,7 +1,9 @@
 package com.querynest.qnacore.services;
 
 import com.querynest.qnacore.adapter.OutBoxEventAdapter;
-import com.querynest.qnacore.dtos.QuestionAnswerLikedEventJSON;
+import com.querynest.qnacore.exceptions.DislikeFailedException;
+import com.querynest.qnacore.exceptions.LikeFailedException;
+import com.querynest.qnacore.jsons.QuestionAnswerLikedEventJSON;
 import com.querynest.qnacore.repositories.LikeRepository;
 import com.querynest.qnacore.repositories.OutBoxRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -25,54 +27,54 @@ public class LikeService {
     }
 
     @Transactional
-    public Boolean likeAnswer(Long userId, Long answerId) {
+    public void likeAnswer(Long userId, Long answerId) {
         try{
             this.likeRepository.insertLikeForAnswer(answerId,userId);
 
             String payload = this.jsonMapper.writeValueAsString(new QuestionAnswerLikedEventJSON(ANSWER , answerId));
             this.outBoxRepository.save(OutBoxEventAdapter.toAnswerLikeCountUpdatedEvent(answerId,payload));
         }catch (DataIntegrityViolationException e){
-            return false;
+            throw new LikeFailedException("Like failed for answer ");
         }
-        return true;
     }
 
     @Transactional
-    public Boolean likeQuestion(Long userId, Long questionId) {
+    public void likeQuestion(Long userId, Long questionId) {
         try{
-            this.likeRepository.insertLikeForQuestion(userId, questionId);
+            this.likeRepository.insertLikeForQuestion(questionId, userId);
 
             String payload = this.jsonMapper.writeValueAsString(new QuestionAnswerLikedEventJSON(QUESTION , questionId));
             this.outBoxRepository.save(OutBoxEventAdapter.toQuestionLikeCountUpdatedEvent(questionId,payload));
         }catch (DataIntegrityViolationException e){
-            return false;
+            throw new LikeFailedException("Like failed for question ");
         }
-        return true;
     }
 
     @Transactional
-    public Boolean dislikeQuestion(Long userId, Long questionId) {
+    public void dislikeQuestion(Long userId, Long questionId) {
         try{
-            this.likeRepository.deleteLikeForQuestion(userId, questionId);
-
+            int rowsAffected = this.likeRepository.deleteLikeForQuestion(questionId, userId);
+            if(rowsAffected == 0){
+                throw new DislikeFailedException("Dislike failed for question. User  has not liked the question");
+            }
             String payload = this.jsonMapper.writeValueAsString(new QuestionAnswerLikedEventJSON(QUESTION , questionId));
             this.outBoxRepository.save(OutBoxEventAdapter.toQuestionLikeCountUpdatedEvent(questionId,payload));
         }catch (DataIntegrityViolationException e){
-            return false;
+            throw new DislikeFailedException("Dislike failed for question ");
         }
-        return true;
     }
 
     @Transactional
-    public Boolean dislikeAnswer(Long userId, Long answerId) {
+    public void dislikeAnswer(Long userId, Long answerId) {
         try{
-            this.likeRepository.deleteLikeForAnswer(userId, answerId);
-
+            int rowsAffected = this.likeRepository.deleteLikeForAnswer(answerId, userId);
+            if(rowsAffected == 0){
+                throw new DislikeFailedException("Dislike failed for answer. User  has not liked the answer");
+            }
             String payload = this.jsonMapper.writeValueAsString(new QuestionAnswerLikedEventJSON(ANSWER , answerId));
             this.outBoxRepository.save(OutBoxEventAdapter.toAnswerLikeCountUpdatedEvent(answerId,payload));
         }catch (DataIntegrityViolationException e){
-            return false;
+            throw new DislikeFailedException("Dislike failed for answer ");
         }
-        return true;
     }
 }
