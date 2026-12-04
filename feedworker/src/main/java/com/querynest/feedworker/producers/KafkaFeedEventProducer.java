@@ -11,7 +11,6 @@ import tools.jackson.databind.ObjectMapper;
 import static com.querynest.feedworker.utils.consts.KafkaConsts.FEED_EVENT_TOPIC;
 
 @Service
-@AllArgsConstructor
 @RequiredArgsConstructor
 @Slf4j
 public class KafkaFeedEventProducer {

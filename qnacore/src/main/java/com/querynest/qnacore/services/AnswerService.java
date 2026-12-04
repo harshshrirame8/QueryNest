@@ -15,6 +15,9 @@ import com.querynest.qnacore.repositories.AnswerRepository;
 import com.querynest.qnacore.repositories.OutBoxRepository;
 import com.querynest.qnacore.repositories.QuestionRepository;
 import com.querynest.qnacore.repositories.UserRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +45,7 @@ public class AnswerService {
     }
 
     @Transactional
+    @CachePut(value = "answers", key = "#result.id")
     public AnswerResponseDTO createAnswer(Long userId , AnswerRequestDTO answerRequestDTO){
         User user = this.userRepository.getReferenceById(userId);
         Question question = this.questionRepository.getReferenceById(answerRequestDTO.getQuestionId());
@@ -61,6 +65,7 @@ public class AnswerService {
         }
     }
 
+    @Cacheable(value = "answers", key = "#answerId")
     public AnswerResponseDTO getAnswerById(Long answerId){
         Optional<Answer> answer =  this.answerRepository.findById(answerId);
         if(answer.isPresent()) return AnswerAdapter.toAnswerResponseDTO(answer.get(), answer.get().getQuestion().getId());
@@ -72,6 +77,7 @@ public class AnswerService {
         return answers.stream().map(answer -> AnswerAdapter.toAnswerResponseDTO(answer, answer.getQuestion().getId())).toList();
     }
 
+    @CacheEvict(value = "answers", key = "#answerId")
     public Boolean deleteAnswerById(Long answerId, Long userId){
         Optional<Answer> answer =  this.answerRepository.findByIdAndAuthorId(answerId, userId);
         if(answer.isPresent()){
@@ -81,6 +87,7 @@ public class AnswerService {
         throw new AnswerNotFoundException("Answer " + answerId + " Not Found");
     }
 
+    @CachePut(value = "answers", key = "#result.id")
     public AnswerResponseDTO updateAnswerById(AnswerRequestDTO requestDTO, Long userId, Long answerId ){
         Optional<Answer> answer =  this.answerRepository.findByIdAndAuthorId(answerId, userId);
         if(answer.isPresent()){
@@ -92,6 +99,7 @@ public class AnswerService {
         throw new AnswerNotFoundException("Answer " + answerId + " Not Found");
     }
 
+    @Cacheable(value = "answers", key = " 'commentsForAnswer:' +  #answerId")
     public CommentsForAnswerCommentResponseDTO getCommentsForAnswer(Long answerId, Long cursorId, Integer limit){
         List<Comment> comments;
         if(cursorId == null) comments = this.answerRepository.findCommentsByAnswerId(answerId, limit);

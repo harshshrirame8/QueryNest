@@ -2,6 +2,7 @@ package com.querynest.qnacore.dtos;
 
 import lombok.*;
 
+import java.io.Serializable;
 import java.time.Instant;
 
 @Getter
@@ -9,7 +10,7 @@ import java.time.Instant;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class CommentResponseDTO {
+public class CommentResponseDTO implements Serializable {
     private Long id;
     private String content;
     private Long commentCount;

@@ -17,6 +17,9 @@ import com.querynest.qnacore.repositories.OutBoxRepository;
 import com.querynest.qnacore.repositories.QuestionRepository;
 import com.querynest.qnacore.repositories.TagRepository;
 import com.querynest.qnacore.repositories.UserRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +47,7 @@ public class QuestionService {
     }
 
     @Transactional
+    @CachePut(value = "questions", key = "#result.id")
     public QuestionResponseDTO createQuestion(QuestionRequestDTO questionRequestDTO, Long userId){
         Question question = QuestionAdapter.toQuestionEntity(questionRequestDTO);
 
@@ -72,6 +76,7 @@ public class QuestionService {
         return QuestionAdapter.toQuestionResponseDTOWithTags(savedQuestion);
     }
 
+    @Cacheable(value = "questions", key = "#questionId")
     public QuestionResponseDTO findQuestionById(Long questionId){
         Optional<Question> question = this.questionRepository.findById(questionId);
         if(question.isEmpty()) throw new QuestionNotFoundException();
@@ -83,13 +88,14 @@ public class QuestionService {
         return questions.stream().map(QuestionAdapter::toQuestionResponseDTOWithTags).collect(Collectors.toList());
     }
 
-    public boolean deleteQuestionById(Long questionId, Long authorId){
+    @CacheEvict(value = "questions", key = "#questionId")
+    public void deleteQuestionById(Long questionId, Long authorId){
         Optional<Question> questionOptional = this.questionRepository.findByIdAndAuthorId(questionId, authorId);
         if(questionOptional.isEmpty()) throw new QuestionCannotBeDeletedException();
         this.questionRepository.deleteById(questionId);
-        return true;
     }
 
+    @CachePut(value = "questions", key = "#result.id")
     public QuestionResponseDTO updateQuestion(Long questionId, QuestionRequestDTO questionRequestDTO, Long authorId){
         Optional<Question> questionOptional = this.questionRepository.findByIdAndAuthorId(questionId, authorId);
         if(questionOptional.isEmpty()) throw new QuestionCannotBeUpdatedException();
@@ -107,11 +113,12 @@ public class QuestionService {
         return QuestionAdapter.toQuestionResponseDTOWithTags(updatedQuestion);
     }
 
+    @Cacheable(value = "questions", key = "'answersForQuestion:' + #questionId")
     public AnswersForQuestionDTO getAnswersForQuestion(Long questionId, Long cursorId, Long cursorCount, Integer limit) {
         List<Answer> answers;
         if(cursorId == null) answers = this.questionRepository.findAnswersByQuestionId(questionId, limit);
         else answers = this.questionRepository.findAnswersByQuestionId(questionId, cursorId, cursorCount, limit);
-        System.out.println("Answers for question " + questionId + ": " + answers.size());
+
         if(answers.isEmpty()) return new AnswersForQuestionDTO(List.of(), null, null);
         List<AnswerResponseDTO> answerResponseDTOs = answers.stream()
                 .map(answer -> AnswerAdapter.toAnswerResponseDTO(answer, questionId)).toList();

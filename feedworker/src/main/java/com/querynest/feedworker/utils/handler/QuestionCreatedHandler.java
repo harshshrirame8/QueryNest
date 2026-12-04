@@ -12,6 +12,7 @@ import com.querynest.feedworker.repositories.QuestionRepository;
 import com.querynest.feedworker.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,7 @@ public class QuestionCreatedHandler implements EventHandler{
     }
 
     @Override
+    @Transactional
     public void handle(EventJSON eventJSON) {
         if(!(eventJSON instanceof QuestionCreatedEventJSON)) throw new UnsupportedEventException("Event Not Supported");
         Long questionId = ((QuestionCreatedEventJSON) eventJSON).getQuestionId();

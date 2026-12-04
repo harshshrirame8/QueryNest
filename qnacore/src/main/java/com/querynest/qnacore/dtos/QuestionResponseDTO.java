@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.List;
 
@@ -12,7 +13,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @Builder
-public class QuestionResponseDTO {
+public class QuestionResponseDTO implements Serializable {
     private Long id;
     private String heading;
     private String content;

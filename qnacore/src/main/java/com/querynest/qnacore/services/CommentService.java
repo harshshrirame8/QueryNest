@@ -16,6 +16,9 @@ import com.querynest.qnacore.repositories.AnswerRepository;
 import com.querynest.qnacore.repositories.CommentRepository;
 import com.querynest.qnacore.repositories.OutBoxRepository;
 import com.querynest.qnacore.repositories.UserRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +46,7 @@ public class CommentService {
     }
 
     @Transactional
+    @CachePut(value = "comments", key = "#result.id")
     public CommentResponseDTO createComment(CommentRequestDTO requestDTO, Long userId){
         User user = this.userRepository.getReferenceById(userId);
         Answer answer = this.answerRepository.getReferenceById(requestDTO.getAnswerId());
@@ -69,6 +73,7 @@ public class CommentService {
         }
     }
 
+    @Cacheable(value = "comments", key = "#commentId")
     public CommentResponseDTO getCommentById(Long userId, Long commentId, Long answerId, Long parentCommentId){
         Optional<Comment> comment = this.commentRepository.findByIdAndAuthorId(commentId, userId);
         if(comment.isEmpty()){
@@ -77,6 +82,7 @@ public class CommentService {
         return CommentAdapter.toCommentResponseDTO(comment.get(),answerId,parentCommentId);
     }
 
+    @CacheEvict(value = "comments", key = "#commentId")
     public Boolean deleteCommentById(Long userId, Long commentId){
         Optional<Comment> comment = this.commentRepository.findByIdAndAuthorId(commentId, userId);
         if(comment.isEmpty()){
@@ -86,6 +92,7 @@ public class CommentService {
         return true;
     }
 
+    @CachePut(value = "comments", key = "#result.id")
     public CommentResponseDTO updateCommentById(CommentRequestDTO requestDTO, Long userId, Long commentId , Long answerId, Long parentCommentId){
         Optional<Comment> comment = this.commentRepository.findByIdAndAuthorId(commentId,userId);
         if(comment.isEmpty()){
@@ -96,6 +103,7 @@ public class CommentService {
         return CommentAdapter.toCommentResponseDTO(savedComment, answerId, parentCommentId);
     }
 
+    @Cacheable(value = "comments", key = " 'repliesForComment:' +  #commentId")
     public CommentsForAnswerCommentResponseDTO getRepliesForComment(Long commentId, Long answerId, Long cursorId, Integer limit){
         List<Comment> comments;
         if(cursorId == null) comments = this.commentRepository.findCommentsByParentCommentId(commentId, limit);
