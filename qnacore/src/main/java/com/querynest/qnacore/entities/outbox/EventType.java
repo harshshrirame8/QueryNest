@@ -2,6 +2,8 @@ package com.querynest.qnacore.entities.outbox;
 
 public enum EventType {
     QUESTION_CREATED,
+    QUESTION_UPDATED,
+    QUESTION_DELETED,
     QUESTION_LIKE_COUNT_UPDATED,
     QUESTION_ANSWER_COUNT_UPDATED,
     ANSWER_LIKE_COUNT_UPDATED,

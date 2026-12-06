@@ -22,7 +22,7 @@ public class Question extends BaseEntity {
     @Column(nullable = false)
     public String heading;
 
-    @Column
+    @Column(length = 10000)
     public String content;
 
     @ManyToOne(fetch = FetchType.EAGER)

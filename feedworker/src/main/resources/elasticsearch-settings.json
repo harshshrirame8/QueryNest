@@ -1,0 +1,29 @@
+{
+  "analysis": {
+    "filter": {
+      "tech_word_delimiter": {
+        "type": "word_delimiter_graph",
+        "preserve_original": true,
+        "catenate_words": true
+      },
+      "compound_shingle": {
+        "type": "shingle",
+        "min_shingle_size": 2,
+        "max_shingle_size": 2,
+        "token_separator": "",
+        "output_unigrams": true
+      }
+    },
+    "analyzer": {
+      "compound_tech_analyzer": {
+        "type": "custom",
+        "tokenizer": "standard",
+        "filter": [
+          "tech_word_delimiter",
+          "lowercase",
+          "compound_shingle"
+        ]
+      }
+    }
+  }
+}

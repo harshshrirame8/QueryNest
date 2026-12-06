@@ -15,7 +15,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @NoArgsConstructor
 public class Comment extends BaseEntity {
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 10000)
     private String content;
 
     @ManyToOne(fetch = FetchType.EAGER)

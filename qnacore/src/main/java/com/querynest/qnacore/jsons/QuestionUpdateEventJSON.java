@@ -1,4 +1,4 @@
-package com.querynest.feedworker.jsons;
+package com.querynest.qnacore.jsons;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,9 +9,11 @@ import java.util.List;
 @Getter
 @Setter
 @AllArgsConstructor
-public class QuestionCreatedEventJSON extends EventJSON{
+public class QuestionUpdateEventJSON {
     Long questionId;
+    String heading;
+    String content;
     List<Long> tagIds;
     Long authorId;
-
+    String authorName;
 }

@@ -15,7 +15,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @NoArgsConstructor
 public class Answer extends BaseEntity {
 
-    @Column
+    @Column(length = 10000)
     private String content;
 
     @ManyToOne

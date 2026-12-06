@@ -12,7 +12,7 @@ import com.querynest.qnacore.exceptions.QuestionCannotBeDeletedException;
 import com.querynest.qnacore.exceptions.QuestionCannotBeSavedException;
 import com.querynest.qnacore.exceptions.QuestionCannotBeUpdatedException;
 import com.querynest.qnacore.exceptions.QuestionNotFoundException;
-import com.querynest.qnacore.jsons.QuestionCreatedEventJSON;
+import com.querynest.qnacore.jsons.QuestionUpdateEventJSON;
 import com.querynest.qnacore.repositories.OutBoxRepository;
 import com.querynest.qnacore.repositories.QuestionRepository;
 import com.querynest.qnacore.repositories.TagRepository;
@@ -70,7 +70,7 @@ public class QuestionService {
         }
 
         //Create a QUESTION_CREATED event in outbox
-        String payload = this.jsonMapper.writeValueAsString(new QuestionCreatedEventJSON(savedQuestion.getId(), questionRequestDTO.getListOfTags(), userId));
+        String payload = this.jsonMapper.writeValueAsString(new QuestionUpdateEventJSON(savedQuestion.getId(), savedQuestion.getHeading(), savedQuestion.getContent(), questionRequestDTO.getListOfTags(), userId, savedQuestion.getUser().getUsername()));
         this.outBoxRepository.save(OutBoxEventAdapter.toQuestionCreatedEvent(savedQuestion.getId(), payload));
 
         return QuestionAdapter.toQuestionResponseDTOWithTags(savedQuestion);
@@ -89,10 +89,15 @@ public class QuestionService {
     }
 
     @CacheEvict(value = "questions", key = "#questionId")
+    @Transactional
     public void deleteQuestionById(Long questionId, Long authorId){
         Optional<Question> questionOptional = this.questionRepository.findByIdAndAuthorId(questionId, authorId);
         if(questionOptional.isEmpty()) throw new QuestionCannotBeDeletedException();
         this.questionRepository.deleteById(questionId);
+
+        //Create a QUESTION_DELETED event in outbox
+        String payload = this.jsonMapper.writeValueAsString(new QuestionUpdateEventJSON(questionId, null, null, null, authorId, questionOptional.get().getUser().getUsername()));
+        this.outBoxRepository.save(OutBoxEventAdapter.toQuestionDeletedEvent(questionId, payload));
     }
 
     @CachePut(value = "questions", key = "#result.id")
@@ -110,6 +115,11 @@ public class QuestionService {
             });
         }
         Question updatedQuestion = this.questionRepository.save(question);
+
+        //Create a QUESTION_UPDATED event in outbox
+        String payload = this.jsonMapper.writeValueAsString(new QuestionUpdateEventJSON(updatedQuestion.getId(), updatedQuestion.getHeading(), updatedQuestion.getContent(), questionRequestDTO.getListOfTags(), authorId, questionOptional.get().getUser().getUsername()));
+        this.outBoxRepository.save(OutBoxEventAdapter.toQuestionUpdatedEvent(updatedQuestion.getId(), payload));
+
         return QuestionAdapter.toQuestionResponseDTOWithTags(updatedQuestion);
     }
 

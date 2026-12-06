@@ -1,15 +1,13 @@
 package com.querynest.feedworker.utils.handler;
 
+import com.querynest.feedworker.adapter.QuestionDocumentAdapter;
+import com.querynest.feedworker.entities.documents.QuestionDocument;
 import com.querynest.feedworker.entities.feed.FeedEntry;
 import com.querynest.feedworker.entities.outbox.EventType;
 import com.querynest.feedworker.exceptions.UnsupportedEventException;
 import com.querynest.feedworker.jsons.EventJSON;
-import com.querynest.feedworker.jsons.QuestionAnswerLikedEventJSON;
-import com.querynest.feedworker.jsons.QuestionCreatedEventJSON;
-import com.querynest.feedworker.repositories.FeedEntryRepository;
-import com.querynest.feedworker.repositories.OutBoxRepository;
-import com.querynest.feedworker.repositories.QuestionRepository;
-import com.querynest.feedworker.repositories.UserRepository;
+import com.querynest.feedworker.jsons.QuestionUpdateEventJSON;
+import com.querynest.feedworker.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,11 +17,12 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class QuestionCreatedHandler implements EventHandler{
+public class QuestionCreatedEventHandler implements EventHandler{
     private final QuestionRepository questionRepository;
     private final OutBoxRepository outBoxRepository;
     private final UserRepository userRepository;
     private final FeedEntryRepository feedEntryRepository;
+    private final QuestionELSRepository questionELSRepository;
 
     @Override
     public String getEventType() {
@@ -33,20 +32,28 @@ public class QuestionCreatedHandler implements EventHandler{
     @Override
     @Transactional
     public void handle(EventJSON eventJSON) {
-        if(!(eventJSON instanceof QuestionCreatedEventJSON)) throw new UnsupportedEventException("Event Not Supported");
-        Long questionId = ((QuestionCreatedEventJSON) eventJSON).getQuestionId();
-        Long authorId = ((QuestionCreatedEventJSON) eventJSON).getAuthorId();
-        List<Long> tagIds = ((QuestionCreatedEventJSON) eventJSON).getTagIds();
-        this.outBoxRepository.deleteByEntityIdAndEventType(questionId, this.getEventType());
-        List<Long> followers = this.userRepository.getUserAndTagFollowers(authorId, tagIds);
+        if(!(eventJSON instanceof QuestionUpdateEventJSON json)) throw new UnsupportedEventException("Event Not Supported");
+        this.outBoxRepository.deleteByEntityIdAndEventType(json.getQuestionId(), this.getEventType());
+        List<Long> followers = this.userRepository.getUserAndTagFollowers(json.getAuthorId(), json.getTagIds());
         List<FeedEntry> feedEntries = new ArrayList<>();
         for (Long follower : followers) {
             FeedEntry entry = new FeedEntry();
             entry.setUser(this.userRepository.getReferenceById(follower));
-            entry.setQuestion(this.questionRepository.getReferenceById(questionId));
+            entry.setQuestion(this.questionRepository.getReferenceById(json.getQuestionId()));
             entry.setViewed(false);
             feedEntries.add(entry);
         }
         this.feedEntryRepository.saveAll(feedEntries);
+
+        //Save new content in ElasticSearch
+        QuestionDocument questionDocument = QuestionDocumentAdapter.toQuestionDocument(
+                json.getAuthorId(),
+                json.getQuestionId(),
+                json.getHeading(),
+                json.getContent(),
+                json.getAuthorName()
+        );
+
+        this.questionELSRepository.save(questionDocument);
     }
 }

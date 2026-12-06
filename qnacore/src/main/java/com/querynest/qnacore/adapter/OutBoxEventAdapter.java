@@ -12,6 +12,22 @@ public class OutBoxEventAdapter {
                 .build();
     }
 
+    public static OutBoxEvent toQuestionUpdatedEvent(Long questionId, String payload) {
+        return OutBoxEvent.builder()
+                .eventType(EventType.QUESTION_UPDATED)
+                .payload(payload)
+                .entityId(questionId)
+                .build();
+    }
+
+    public static OutBoxEvent toQuestionDeletedEvent(Long questionId, String payload) {
+        return OutBoxEvent.builder()
+                .eventType(EventType.QUESTION_DELETED)
+                .payload(payload)
+                .entityId(questionId)
+                .build();
+    }
+
     public static OutBoxEvent toQuestionLikeCountUpdatedEvent(Long questionId, String payload) {
         return OutBoxEvent.builder()
                 .eventType(EventType.QUESTION_LIKE_COUNT_UPDATED)
