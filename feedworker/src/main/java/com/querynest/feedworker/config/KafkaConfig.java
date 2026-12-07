@@ -1,10 +1,12 @@
 package com.querynest.feedworker.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
-import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
+import org.springframework.kafka.listener.ConsumerRecordRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
@@ -21,6 +23,7 @@ import java.util.Map;
 
 @Configuration
 @EnableKafka
+@Slf4j
 public class KafkaConfig {
 
     @Value("${kafka.servers:localhost:9092}")
@@ -59,13 +62,19 @@ public class KafkaConfig {
         ConcurrentKafkaListenerContainerFactory<String, Object> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConcurrency(3);
         factory.setConsumerFactory(consumerFactory());
+        factory.setCommonErrorHandler(errorHandler(kafkaTemplate()));
         return factory;
     }
 
     @Bean
     public DefaultErrorHandler errorHandler(KafkaTemplate<String, Object> kafkaTemplate) {
-        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate);
-        FixedBackOff backOff = new FixedBackOff(2000L, 2L);
-        return new DefaultErrorHandler(recoverer, backOff);
+        ConsumerRecordRecoverer dropRecoverer = (ConsumerRecord<?, ?> record, Exception ex) -> {
+            log.error("Dropping failed message from topic={}, partition={}, offset={} after retries. Reason: {}",
+                    record.topic(), record.partition(), record.offset(), ex.getMessage());
+        };
+
+
+        FixedBackOff backOff = new FixedBackOff(5000L, 2L);
+        return new DefaultErrorHandler(dropRecoverer, backOff);
     }
 }

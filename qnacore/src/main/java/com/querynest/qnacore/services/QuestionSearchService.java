@@ -16,9 +16,6 @@ public class QuestionSearchService {
     private final QuestionELSRepository questionELSRepository;
 
     public Page<QuestionSearchResponseDTO> searchQuestions(String content, Pageable pageable) {
-        System.out.println("Searching for questions with content: " + content);
-        long totalDocs = questionELSRepository.count();
-        System.out.println("Total documents in Elasticsearch: " + totalDocs);
         Page<QuestionDocument> questionPage = this.questionELSRepository.searchByHeadingAndContent(content , pageable);
         return questionPage.map(QuestionSearchAdapter::toQuestionSearchResponseDTO);
     }

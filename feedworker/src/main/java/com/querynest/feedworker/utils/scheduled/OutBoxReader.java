@@ -16,7 +16,7 @@ public class OutBoxReader {
     private final OutBoxRepository repository;
     private final KafkaFeedEventProducer kafkaFeedEventProducer;
 
-    @Scheduled(fixedRate = 10000)
+    @Scheduled(fixedRate = 600000)
     public void pushOutBoxEventsInKafka(){
         List<OutBoxEventWrapper> outBoxEventWrappers = this.repository.getAllEventsGrouped();
         for (OutBoxEventWrapper outBoxEventWrapper : outBoxEventWrappers) {

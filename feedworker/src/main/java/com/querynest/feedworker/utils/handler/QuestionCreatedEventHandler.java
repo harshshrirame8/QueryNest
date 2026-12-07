@@ -1,6 +1,7 @@
 package com.querynest.feedworker.utils.handler;
 
 import com.querynest.feedworker.adapter.QuestionDocumentAdapter;
+import com.querynest.feedworker.entities.UserForFeedWrapper;
 import com.querynest.feedworker.entities.documents.QuestionDocument;
 import com.querynest.feedworker.entities.feed.FeedEntry;
 import com.querynest.feedworker.entities.outbox.EventType;
@@ -34,13 +35,15 @@ public class QuestionCreatedEventHandler implements EventHandler{
     public void handle(EventJSON eventJSON) {
         if(!(eventJSON instanceof QuestionUpdateEventJSON json)) throw new UnsupportedEventException("Event Not Supported");
         this.outBoxRepository.deleteByEntityIdAndEventType(json.getQuestionId(), this.getEventType());
-        List<Long> followers = this.userRepository.getUserAndTagFollowers(json.getAuthorId(), json.getTagIds());
+        List<UserForFeedWrapper> followers = this.userRepository.getUserAndTagFollowers(json.getAuthorId(), json.getTagIds());
         List<FeedEntry> feedEntries = new ArrayList<>();
-        for (Long follower : followers) {
+        for (UserForFeedWrapper follower : followers) {
             FeedEntry entry = new FeedEntry();
-            entry.setUser(this.userRepository.getReferenceById(follower));
+            entry.setUser(this.userRepository.getReferenceById(follower.getUserId()));
             entry.setQuestion(this.questionRepository.getReferenceById(json.getQuestionId()));
             entry.setViewed(false);
+            entry.setFollowsCreator(follower.getFollowsCreator());
+            entry.setFollowsTag(follower.getFollowsTag());
             feedEntries.add(entry);
         }
         this.feedEntryRepository.saveAll(feedEntries);

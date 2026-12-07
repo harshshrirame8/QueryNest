@@ -1,8 +1,10 @@
 package com.querynest.qnacore.services;
 
+import com.querynest.qnacore.dtos.QuestionResponseDTO;
 import com.querynest.qnacore.entities.feed.FeedEntry;
 import com.querynest.qnacore.exceptions.QuestionCannotBeViewedException;
 import com.querynest.qnacore.repositories.FeedRepository;
+import com.querynest.qnacore.utils.helpers.FeedServiceHelper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,8 +12,11 @@ import java.util.List;
 @Service
 public class FeedService {
     FeedRepository feedRepository;
-    public FeedService(FeedRepository feedRepository) {
+    FeedServiceHelper feedServiceHelper;
+
+    public FeedService(FeedRepository feedRepository, FeedServiceHelper feedServiceHelper) {
         this.feedRepository = feedRepository;
+        this.feedServiceHelper = feedServiceHelper;
     }
 
     public void markQuestionAsViewed(Long userId, Long questionId) {
@@ -20,5 +25,10 @@ public class FeedService {
         FeedEntry entry = entries.getFirst();
         entry.setViewed(true);
         feedRepository.save(entry);
+    }
+
+    public List<QuestionResponseDTO> getFeedForUser(Long userId) {
+        List<FeedEntry> feedEntries = this.feedRepository.findTop100ByUser_IdAndViewedFalseOrderByCreatedAtDesc(userId);
+        return this.feedServiceHelper.rankAndReturnFeedEntries(feedEntries);
     }
 }

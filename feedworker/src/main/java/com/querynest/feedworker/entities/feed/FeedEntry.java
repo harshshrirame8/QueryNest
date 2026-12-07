@@ -26,13 +26,13 @@ public class FeedEntry {
     private FeedEntryId id;
 
     @MapsId("questionId")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "question_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Question question;
 
     @MapsId("userId")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
@@ -44,4 +44,10 @@ public class FeedEntry {
     @Column(nullable = false, updatable = false)
     @CreatedDate
     private Instant createdAt;
+
+    @Column(nullable = false, name = "follows_creator")
+    private Boolean followsCreator;
+
+    @Column(nullable = false, name = "follows_tag")
+    private Boolean followsTag;
 }
